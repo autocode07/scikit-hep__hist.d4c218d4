@@ -141,9 +141,9 @@ class BaseHist(bh.Histogram, metaclass=MetaConstructor):
             )
         elif isinstance(x, complex):
             if x.real % 1 != 0:
-                raise ValueError("The real part should be an integer")
-            else:
                 return bh.loc(x.imag, int(x.real))
+            else:
+                raise ValueError("The real part should be an integer")
         elif isinstance(x, str):
             return bh.loc(x)
         else:
