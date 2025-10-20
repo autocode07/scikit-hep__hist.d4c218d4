@@ -107,26 +107,48 @@ class BaseHist(bh.Histogram, metaclass=MetaConstructor):
         int_args = [self._name_to_index(a) if isinstance(a, str) else a for a in args]
         return super().project(*int_args)
 
-    def fill(
-        self, *args, weight=None, sample=None, threads: Optional[int] = None, **kwargs
-    ):
+    def fill(self, *args, weight=None, sample=None, threads: Optional[int]=None,
+        **kwargs):
         """
         Insert data into the histogram using names and indices, return
         a Hist object.
         """
-
-        data_dict = {
-            self._name_to_index(k) if isinstance(k, str) else k: v
-            for k, v in kwargs.items()
-        }
-
-        if set(data_dict) != set(range(len(args), self.ndim)):
-            raise TypeError("All axes must be accounted for in fill")
-
-        data = (data_dict[i] for i in range(len(args), self.ndim))
-
-        total_data = tuple(args) + tuple(data)  # Python 2 can't unpack twice
-        return super().fill(*total_data, weight=weight, sample=sample, threads=threads)
+        # Convert named arguments to positional arguments
+        if kwargs:
+            # Start with provided positional args
+            fill_args = list(args)
+        
+            # Extend the args list to have enough positions for all axes
+            while len(fill_args) < self.ndim:
+                fill_args.append(None)
+        
+            # Fill in any positions using named arguments
+            for name, data in kwargs.items():
+                try:
+                    idx = self._name_to_index(name)
+                    if fill_args[idx] is not None:
+                        raise ValueError(f"Data for axis {idx} (name '{name}') provided both positionally and by name")
+                    fill_args[idx] = data
+                except ValueError:
+                    # If name is not found in axes, it might be another parameter
+                    # Let the parent class handle unknown kwargs
+                    pass
+        
+            # Remove any None values from the end and convert back to tuple
+            while fill_args and fill_args[-1] is None:
+                fill_args.pop()
+        
+            # Remove kwargs that were converted to positional args
+            remaining_kwargs = {k: v for k, v in kwargs.items() 
+                              if k not in [ax.name for ax in self.axes if ax.name]}
+        
+            args = tuple(fill_args)
+            kwargs = remaining_kwargs
+    
+        # Call parent's fill method
+        super().fill(*args, weight=weight, sample=sample, threads=threads, **kwargs)
+    
+        return self
 
     def _loc_shortcut(self, x):
         """
