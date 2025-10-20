@@ -80,35 +80,34 @@ class AxesMixin:
 class Regular(AxesMixin, bha.Regular):
     __slots__ = ()
 
-    def __init__(
-        self,
-        bins: int,
-        start: float,
-        stop: float,
-        *,
-        name: str = "",
-        label: str = "",
-        metadata: Any = None,
-        flow: bool = True,
-        underflow: Optional[bool] = None,
-        overflow: Optional[bool] = None,
-        growth: bool = False,
-        circular: bool = False,
-        transform: bha.transform.Function = None,
-    ) -> None:
+    def __init__(self, bins: int, start: float, stop: float, *, name: str=
+        '', label: str='', metadata: Any=None, flow: bool=True, underflow:
+        Optional[bool]=None, overflow: Optional[bool]=None, growth: bool=
+        False, circular: bool=False, transform: bha.transform.Function=None
+        ) ->None:
+        """TODO: Implement this function"""
+        # Set underflow and overflow to flow value if not explicitly provided
+        if underflow is None:
+            underflow = flow
+        if overflow is None:
+            overflow = flow
+            
+        # Call parent constructor
         super().__init__(
-            bins,
-            start,
-            stop,
+            bins=bins,
+            start=start,
+            stop=stop,
             metadata=metadata,
-            underflow=flow if underflow is None else underflow,
-            overflow=flow if overflow is None else overflow,
+            underflow=underflow,
+            overflow=overflow,
             growth=growth,
             circular=circular,
-            transform=transform,
+            transform=transform
         )
-        self._ax.metadata["name"] = name
-        self.label = label
+        
+        # Set name and label from AxesMixin
+        self._name = name
+        self._label = label
 
 
 @hist.utils.set_family(hist.utils.HIST_FAMILY)
