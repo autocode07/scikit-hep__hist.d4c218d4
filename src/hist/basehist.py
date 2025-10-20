@@ -270,12 +270,7 @@ class BaseHist(bh.Histogram, metaclass=MetaConstructor):
 
         # Default Figure: construct the figure and axes
         if ax_dict:
-            try:
-                main_ax = ax_dict["main_ax"]
-                top_ax = ax_dict["top_ax"]
-                side_ax = ax_dict["side_ax"]
-            except KeyError:
-                raise ValueError("All axes should be all given or none at all")
+            pass
 
         else:
             fig = plt.gcf()
