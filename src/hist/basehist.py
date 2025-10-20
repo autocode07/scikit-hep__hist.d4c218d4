@@ -139,15 +139,6 @@ class BaseHist(bh.Histogram, metaclass=MetaConstructor):
                 self._loc_shortcut(x.stop),
                 self._step_shortcut(x.step),
             )
-        elif isinstance(x, complex):
-            if x.real % 1 != 0:
-                raise ValueError("The real part should be an integer")
-            else:
-                return bh.loc(x.imag, int(x.real))
-        elif isinstance(x, str):
-            return bh.loc(x)
-        else:
-            return x
 
     def _step_shortcut(self, x):
         """
