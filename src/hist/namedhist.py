@@ -62,7 +62,6 @@ class NamedHist(BaseHist):
         """
         Set histogram item.
         """
-
         if isinstance(index, dict):
             if any(isinstance(k, int) for k in index.keys()):
                 raise TypeError(
