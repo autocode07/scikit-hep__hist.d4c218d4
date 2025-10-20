@@ -64,10 +64,6 @@ class BaseHist(bh.Histogram, metaclass=MetaConstructor):
                 raise KeyError(
                     f"{self.__class__.__name__} instance cannot contain axes with duplicated names"
                 )
-            for i, ax in enumerate(self.axes):
-                # label will return name if label is not set, so this is safe
-                if not ax.label:
-                    ax.label = f"Axis {i}"
 
     def _generate_axes_(self) -> NamedAxesTuple:
         """
