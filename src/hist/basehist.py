@@ -124,8 +124,6 @@ class BaseHist(bh.Histogram, metaclass=MetaConstructor):
             raise TypeError("All axes must be accounted for in fill")
 
         data = (data_dict[i] for i in range(len(args), self.ndim))
-
-        total_data = tuple(args) + tuple(data)  # Python 2 can't unpack twice
         return super().fill(*total_data, weight=weight, sample=sample, threads=threads)
 
     def _loc_shortcut(self, x):
