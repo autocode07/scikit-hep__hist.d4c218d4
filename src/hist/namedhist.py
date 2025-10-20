@@ -3,7 +3,7 @@ from .basehist import BaseHist
 from typing import Union, Optional
 
 
-class NamedHist(BaseHist):
+class NamedHist():
     def __init__(self, *args, **kwargs):
         """
         Initialize NamedHist object. Axis params must contain the names.
