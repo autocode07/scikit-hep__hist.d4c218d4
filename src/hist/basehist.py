@@ -128,27 +128,6 @@ class BaseHist(bh.Histogram, metaclass=MetaConstructor):
         total_data = tuple(args) + tuple(data)  # Python 2 can't unpack twice
         return super().fill(*total_data, weight=weight, sample=sample, threads=threads)
 
-    def _loc_shortcut(self, x):
-        """
-        Convert some specific indices to location.
-        """
-
-        if isinstance(x, slice):
-            return slice(
-                self._loc_shortcut(x.start),
-                self._loc_shortcut(x.stop),
-                self._step_shortcut(x.step),
-            )
-        elif isinstance(x, complex):
-            if x.real % 1 != 0:
-                raise ValueError("The real part should be an integer")
-            else:
-                return bh.loc(x.imag, int(x.real))
-        elif isinstance(x, str):
-            return bh.loc(x)
-        else:
-            return x
-
     def _step_shortcut(self, x):
         """
         Convert some specific indices to step.
@@ -237,18 +216,6 @@ class BaseHist(bh.Histogram, metaclass=MetaConstructor):
         """
 
         return mplhep.histplot(self, ax=ax, **kwargs)
-
-    def plot2d(
-        self,
-        *,
-        ax: Optional[matplotlib.axes.Axes] = None,
-        **kwargs,
-    ) -> Hist2DArtists:
-        """
-        Plot2d method for BaseHist object.
-        """
-
-        return mplhep.hist2dplot(self, ax=ax, **kwargs)
 
     def plot2d_full(
         self,
